@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account – ChatNow</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --green-teal: #00a884; --bg: #111b21; --bg-card: #202c33; --bg-input: #2a3942; --text: #e9edef; --text-muted: #8696a0; --border: rgba(134,150,160,0.15); --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); font-family: var(--font); color: var(--text); padding: 20px; }
+    .card-wrap { width: 100%; max-width: 460px; }
+    .logo-section { text-align: center; margin-bottom: 32px; }
+    .logo-icon { width: 72px; height: 72px; border-radius: 20px; background: var(--bg-card); border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 38px; margin-bottom: 14px; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+    .logo-title { font-size: 26px; font-weight: 700; }
+    .logo-sub { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+    .auth-card { background: var(--bg-card); border-radius: 12px; padding: 36px 32px; box-shadow: 0 8px 32px rgba(0,0,0,.4); border: 1px solid var(--border); }
+    .auth-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; display: block; font-weight: 500; }
+    .form-input { width: 100%; padding: 12px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--font); font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .form-input:focus { border-color: var(--green-teal); box-shadow: 0 0 0 3px rgba(0,168,132,.15); }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .field-error { font-size: 12px; color: #e74c3c; margin-top: 4px; }
+    .password-strength { height: 4px; border-radius: 2px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .strength-bar { height: 100%; border-radius: 2px; transition: width .3s, background .3s; width: 0; }
+    .btn-primary { width: 100%; padding: 13px; background: var(--green-teal); border: none; border-radius: 8px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font); transition: background .2s, transform .15s; margin-top: 8px; }
+    .btn-primary:hover { background: #00b898; transform: translateY(-1px); }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-muted); font-size: 13px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .link-row { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
+    .link-row a { color: var(--green-teal); text-decoration: none; font-weight: 600; }
+    .alert-error { background: rgba(231,76,60,.15); border: 1px solid rgba(231,76,60,.3); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: #e74c3c; margin-bottom: 20px; display: flex; gap: 8px; }
+    .terms { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 16px; line-height: 1.5; }
+    .terms a { color: var(--green-teal); text-decoration: none; }
+    .enc-footer { text-align: center; margin-top: 20px; font-size: 12px; color: var(--text-muted); }
+    .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; margin: auto; }
+    .btn-primary.loading .btn-text { display: none; }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="card-wrap">
+  <div class="logo-section">
+    <div class="logo-icon">💬</div>
+    <div class="logo-title">ChatNow</div>
+    <div class="logo-sub">Simple. Secure. Real-time.</div>
+  </div>
+  <div class="auth-card">
+    <h2>Create your account</h2>
+    <p class="subtitle">Join and start chatting in seconds</p>
+    <div th:if="${error}" class="alert-error">
+      <span>⚠️</span>
+      <div><strong>Registration failed</strong><br><span th:text="${error}" style="font-weight:400"></span></div>
+    </div>
+    <form method="post" th:action="@{/register}" th:object="${registerRequest}" id="regForm">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" id="username" name="username" type="text" th:field="*{username}" placeholder="Choose a username (3–30 characters)" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" autofocus>
+        <div class="form-hint">Letters, numbers, and underscores only</div>
+        <div th:if="${#fields.hasErrors('username')}" class="field-error" th:errors="*{username}"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" id="password" name="password" type="password" th:field="*{password}" placeholder="Create a strong password (min 6 chars)" autocomplete="new-password" required minlength="6" oninput="checkStrength(this.value)">
+        <div class="password-strength"><div class="strength-bar" id="strengthBar"></div></div>
+        <div class="form-hint" id="strengthLabel">Enter a password to check its strength</div>
+        <div th:if="${#fields.hasErrors('password')}" class="field-error" th:errors="*{password}"></div>
+      </div>
+      <button type="submit" class="btn-primary" id="regBtn">
+        <span class="btn-text">Create Account</span>
+        <div class="spinner"></div>
+      </button>
+    </form>
+    <div class="terms">By creating an account you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</div>
+    <div class="divider">or</div>
+    <div class="link-row">Already have an account? <a th:href="@{/login}">Sign in</a></div>
+  </div>
+  <div class="enc-footer">🔒 Your personal messages are end-to-end encrypted</div>
+</div>
+<script>
+  function checkStrength(val) {
+    const bar = document.getElementById('strengthBar'), lbl = document.getElementById('strengthLabel');
+    let score = 0;
+    if (val.length >= 6) score++; if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++; if (/[0-9]/.test(val)) score++; if (/[^A-Za-z0-9]/.test(val)) score++;
+    const colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#00a884'];
+    const labels = ['Very weak','Weak','Fair','Strong','Very strong'];
+    bar.style.width = (score/5*100)+'%'; bar.style.background = colors[score-1]||'#e74c3c';
+    lbl.textContent = val ? (labels[score-1]||'Very weak') : 'Enter a password to check its strength';
+    lbl.style.color = val ? (colors[score-1]||'#e74c3c') : 'var(--text-muted)';
+  }
+  document.getElementById('regForm').addEventListener('submit', function() {
+    const btn = document.getElementById('regBtn'); btn.classList.add('loading'); btn.disabled = true;
+  });
+</script>
+</body>
+</html>
